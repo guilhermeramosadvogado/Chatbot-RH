@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal de Vagas & Recrutamento IA - TUICIAL</title>
+    <!-- Fonte Inter Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- CABEÇALHO INSTITUCIONAL -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand-logo" onclick="app.navigateTo('vagas')">
+                <span class="logo-text">TUICIAL</span>
+                <span class="logo-divider">|</span>
+                <span class="logo-slogan">Tecnologia para crescer.</span>
+            </div>
+            <nav class="header-nav">
+                <a href="#" class="nav-link active" id="nav-vagas" onclick="app.navigateTo('vagas')">Vagas</a>
+                <a href="#" class="nav-link" id="nav-chat" onclick="app.navigateTo('chat')" style="display: none;">Candidatura</a>
+                <a href="#" class="nav-link btn-header-rh" id="nav-admin" onclick="app.navigateTo('admin')">Painel de RH</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="app-main">
+
+        <!-- VIEW 1: PORTAL PÚBLICO DE VAGAS -->
+        <section id="view-vagas" class="app-view active">
+            <!-- Hero Section -->
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <span class="badge-hero">Trabalhe Conosco</span>
+                    <h1>Vamos crescer juntos!</h1>
+                    <p>Faça parte de uma equipe orientada por inovação, tecnologia de ponta, processos eficientes e compromisso com o futuro. Encontre sua vaga ideal e candidate-se em minutos através da nossa IA de Recrutamento.</p>
+                </div>
+            </div>
+
+            <!-- Filtros de Busca -->
+            <div class="jobs-filter-container">
+                <div class="search-box">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="jobs-search-input" placeholder="Buscar por cargo ou palavra-chave..." oninput="app.filterJobs()">
+                </div>
+                <div class="filter-tabs" id="filter-departments">
+                    <button class="filter-tab active" onclick="app.setDepartmentFilter('Todos')">Todos</button>
+                    <button class="filter-tab" onclick="app.setDepartmentFilter('Produção & Arte')">Produção & Arte</button>
+                    <button class="filter-tab" onclick="app.setDepartmentFilter('Administrativo & RH')">Administrativo & RH</button>
+                </div>
+            </div>
+
+            <!-- Grade de Vagas -->
+            <div class="jobs-grid" id="jobs-list">
+                <!-- Inserido dinamicamente via JS -->
+            </div>
+        </section>
+
+        <!-- VIEW 2: SPLIT SCREEN DE CANDIDATURA (DETALHES + CHATBOT) -->
+        <section id="view-chat" class="app-view">
+            <div class="chat-layout">
+                <!-- Coluna Esquerda: Detalhes da Vaga & Threads -->
+                <div class="chat-sidebar-left">
+                    <button class="btn-back" onclick="app.navigateTo('vagas')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                        Voltar para vagas
+                    </button>
+
+                    <div class="selected-job-card" id="chat-job-info">
+                        <!-- Inserido via JS -->
+                    </div>
+
+                    <!-- Gerenciamento de Threads de Conversa -->
+                    <div class="candidate-threads-section">
+                        <h3>Minhas Conversas</h3>
+                        <p class="threads-desc">Você pode ter múltiplas threads para diferentes vagas neste navegador.</p>
+                        <div class="threads-list" id="candidate-threads-list">
+                            <!-- Inserido via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: O Chatbot -->
+                <div class="chatbot-workspace">
+                    <div class="chatbot-header">
+                        <div class="bot-info">
+                            <div class="bot-avatar">
+                                <span class="pulse-indicator"></span>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                            </div>
+                            <div>
+                                <h4>Assistente Virtual TUICIAL</h4>
+                                <span class="bot-status">IA de Recrutamento • Ativa</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mensagens do Chat -->
+                    <div class="chat-messages-container" id="chat-messages">
+                        <!-- Inseridas dinamicamente via JS -->
+                    </div>
+
+                    <!-- Digitação do Bot -->
+                    <div class="typing-indicator" id="bot-typing" style="display: none;">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
+                    <!-- Painel Interativo de Respostas Rápidas / Validação -->
+                    <div class="interactive-action-panel" id="interactive-panel" style="display: none;">
+                        <!-- Inserido dinamicamente para validações e confirmações rápidas -->
+                    </div>
+
+                    <!-- Input de Mensagem e Upload -->
+                    <div class="chat-input-area">
+                        <!-- Upload de Currículo Container -->
+                        <div class="upload-dropzone" id="upload-zone">
+                            <input type="file" id="resume-file-input" accept=".pdf,.doc,.docx,.txt" onchange="app.handleResumeUpload(event)">
+                            <div class="upload-zone-content">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                                <span>Arrastar ou clicar para anexar Currículo (PDF, Word, TXT)</span>
+                            </div>
+                        </div>
+
+                        <div class="input-row">
+                            <button class="btn-attach" onclick="document.getElementById('resume-file-input').click()" title="Anexar Currículo">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                            </button>
+                            <input type="text" id="chat-user-input" placeholder="Digite sua resposta aqui..." onkeydown="if(event.key==='Enter') app.sendChatMessage()">
+                            <button class="btn-send" onclick="app.sendChatMessage()">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: PAINEL DE RH (FECHADO / ADMIN) -->
+        <section id="view-admin" class="app-view">
+            <!-- LOGIN DE RH -->
+            <div class="login-wrapper" id="admin-login-card">
+                <div class="login-card">
+                    <div class="brand-logo login-logo">
+                        <span class="logo-text">TUICIAL</span>
+                        <span class="logo-divider">|</span>
+                        <span class="logo-slogan">Portal RH</span>
+                    </div>
+                    <h3>Acesso Administrativo</h3>
+                    <p class="login-help">Acesse para avaliar candidatos, analisar currículos e ler conversas.</p>
+                    
+                    <div class="login-alert-error" id="login-error-msg" style="display: none;">
+                        Credenciais inválidas. Tente novamente!
+                    </div>
+
+                    <div class="form-group">
+                        <label for="login-user">Usuário</label>
+                        <input type="text" id="login-user" value="admin" placeholder="Digite seu usuário">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-pass">Senha</label>
+                        <input type="password" id="login-pass" value="tuicial123" placeholder="Digite sua senha">
+                    </div>
+                    <button class="btn-primary btn-block" onclick="app.handleRHLogin()">Entrar no Sistema</button>
+                    <div class="credentials-hint">Dica: Usuário <code>admin</code> e Senha <code>tuicial123</code></div>
+                </div>
+            </div>
+
+            <!-- PAINEL RH AUTENTICADO -->
+            <div class="admin-panel-layout" id="admin-dashboard-view" style="display: none;">
+                <!-- Sidebar de Ações de RH -->
+                <aside class="admin-sidebar">
+                    <div class="admin-profile">
+                        <div class="admin-avatar">RH</div>
+                        <div>
+                            <h5>Gestor de Recrutamento</h5>
+                            <span>Administrador</span>
+                        </div>
+                    </div>
+                    <nav class="admin-nav">
+                        <button class="admin-nav-item active" id="btn-admin-tab-overview" onclick="app.setAdminTab('overview')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"></rect><rect x="14" y="3" width="7" height="5"></rect><rect x="14" y="12" width="7" height="9"></rect><rect x="3" y="16" width="7" height="5"></rect></svg>
+                            Visão Geral
+                        </button>
+                        <button class="admin-nav-item" id="btn-admin-tab-candidates" onclick="app.setAdminTab('candidates')">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            Candidatos
+                        </button>
+                        <button class="admin-nav-item nav-logout" onclick="app.handleRHLogout()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+                            Sair do Painel
+                        </button>
+                    </nav>
+                </aside>
+
+                <!-- Área de Conteúdo do Painel -->
+                <main class="admin-content">
+                    
+                    <!-- TAB 1: VISÃO GERAL -->
+                    <div id="admin-tab-overview" class="admin-tab-content active">
+                        <div class="admin-page-header">
+                            <h2>Visão Geral de Recrutamento</h2>
+                            <p>Métricas de conversão de IA e funil de recrutamento da TUICIAL.</p>
+                        </div>
+
+                        <!-- Cards de Métricas -->
+                        <div class="metrics-grid">
+                            <div class="metric-card">
+                                <div class="metric-icon bg-blue-tint">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                                </div>
+                                <div class="metric-details">
+                                    <h3 id="stat-total-candidates">0</h3>
+                                    <span>Total de Candidatos</span>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-icon bg-green-tint">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                </div>
+                                <div class="metric-details">
+                                    <h3 id="stat-active-threads">0</h3>
+                                    <span>Inscrições / Threads</span>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-icon bg-amber-tint">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                                </div>
+                                <div class="metric-details">
+                                    <h3 id="stat-resumes-uploaded">0</h3>
+                                    <span>Currículos Recebidos</span>
+                                </div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-icon bg-purple-tint">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                                </div>
+                                <div class="metric-details">
+                                    <h3 id="stat-interview-rate">0%</h3>
+                                    <span>Taxa de Aprovação IA</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Distribuição de Inscrições por Vaga -->
+                        <div class="dashboard-secondary-grid">
+                            <div class="dashboard-box">
+                                <h4>Inscrições por Vaga</h4>
+                                <div class="vacancy-distribution-list" id="admin-vacancy-stats">
+                                    <!-- Inserido dinamicamente via JS -->
+                                </div>
+                            </div>
+                            
+                            <div class="dashboard-box">
+                                <h4>Candidatos Recentes</h4>
+                                <div class="recent-candidates-list" id="admin-recent-candidates">
+                                    <!-- Inserido dinamicamente via JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: GERENCIAMENTO DE CANDIDATOS -->
+                    <div id="admin-tab-candidates" class="admin-tab-content">
+                        <div class="admin-page-header flex-header">
+                            <div>
+                                <h2>Candidatos Segmentados por Vaga</h2>
+                                <p>Filtre, analise a triagem feita pela IA, baixe currículos e avalie threads.</p>
+                            </div>
+                            <div class="rh-vacancy-selector">
+                                <label for="admin-filter-vacancy">Filtrar Vaga:</label>
+                                <select id="admin-filter-vacancy" onchange="app.renderCandidatesTab()">
+                                    <!-- Populado via JS -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="candidates-split-workspace">
+                            <!-- Coluna Esquerda: Lista de Candidaturas -->
+                            <div class="admin-candidates-list-wrapper">
+                                <div class="candidates-count-header" id="candidates-count-info">
+                                    Total: 0 candidato(s)
+                                </div>
+                                <div class="admin-candidates-items" id="admin-candidates-list">
+                                    <!-- Inserido dinamicamente via JS -->
+                                </div>
+                            </div>
+
+                            <!-- Coluna Direita: Ficha de Perfil Detalhado e Revisão de Chat -->
+                            <div class="admin-candidate-detail-view" id="admin-empty-detail">
+                                <div class="empty-state-message">
+                                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                    <h5>Nenhum candidato selecionado</h5>
+                                    <p>Clique em um candidato na lista à esquerda para analisar sua ficha de dados, dados extraídos do currículo e ver a conversa completa com o robô.</p>
+                                </div>
+                            </div>
+
+                            <div class="admin-candidate-detail-view" id="admin-active-detail" style="display: none;">
+                                <!-- Informações do Candidato e Ficha de Triagem -->
+                                <div class="candidate-detail-header">
+                                    <div class="profile-summary">
+                                        <div class="profile-badge-avatar" id="detail-avatar">AS</div>
+                                        <div>
+                                            <h3 id="detail-name">Ana Silva</h3>
+                                            <span class="detail-subtitle" id="detail-job-title">Desenvolvedora Full Stack</span>
+                                        </div>
+                                    </div>
+                                    <div class="status-select-container">
+                                        <span class="status-badge" id="detail-current-status">Pendente</span>
+                                    </div>
+                                </div>
+
+                                <div class="detail-grid">
+                                    <!-- Coluna 1 da Ficha: Dados de Contato e Ficha IA -->
+                                    <div class="detail-column-info">
+                                        <div class="detail-card">
+                                            <h4>Contato Confirmado no Chat</h4>
+                                            <div class="info-list">
+                                                <div class="info-item">
+                                                    <span class="info-label">E-mail:</span>
+                                                    <span class="info-val" id="detail-email">ana@email.com</span>
+                                                </div>
+                                                <div class="info-item">
+                                                    <span class="info-label">Telefone:</span>
+                                                    <span class="info-val" id="detail-phone">(47) 99999-1234</span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="detail-card">
+                                            <h4>Dados Extraídos do Currículo (IA)</h4>
+                                            <div class="info-list">
+                                                <div class="info-item">
+                                                    <span class="info-label">Currículo:</span>
+                                                    <span class="info-val pdf-highlight" id="detail-cv-filename">curriculo.pdf</span>
+                                                </div>
+                                                <div class="info-item">
+                                                    <span class="info-label">Experiência:</span>
+                                                    <span class="info-val" id="detail-cv-exp">3 anos</span>
+                                                </div>
+                                                <div class="info-item">
+                                                    <span class="info-label">Habilidades:</span>
+                                                    <span class="info-val tags-container" id="detail-cv-skills">
+                                                        <!-- Habilidades separadas -->
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="detail-card bg-actions-card">
+                                            <h4>Decisão de Recrutamento</h4>
+                                            <p class="decision-desc">Atualize o status da triagem e envie notificações.</p>
+                                            <div class="decision-buttons">
+                                                <button class="btn-rh-approve" onclick="app.updateCandidateStatus('Aprovado')">Aprovar para Entrevista</button>
+                                                <button class="btn-rh-reject" onclick="app.updateCandidateStatus('Reprovar')">Reprovar Candidato</button>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Coluna 2 da Ficha: Chat Thread completo -->
+                                    <div class="detail-column-thread">
+                                        <div class="thread-review-box">
+                                            <div class="thread-review-header">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                                Histórico da Conversa com IA
+                                            </div>
+                                            <div class="thread-review-messages" id="detail-thread-messages">
+                                                <!-- Mensagens completas da conversa simulada -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER INSTITUCIONAL -->
+    <footer class="app-footer">
+        <p>&copy; 2026 TUICIAL S.A. Todos os direitos reservados. "Tecnologia para crescer."</p>
+    </footer>
+
+    <!-- Arquivo Lógica JS -->
+    <script src="app.js"></script>
+</body>
+</html>
